@@ -19,11 +19,44 @@ function useDocumentHidden() {
   return hidden;
 }
 
+/**
+ * Keeps one persistent <audio> element and only changes its src.
+ * Safari (especially iOS) allows playback per media element after a user gesture,
+ * so a newly created <audio> element may fail to play until the next click.
+ *
+ * When urls list changes then a new random track is chosen.
+ * Same urls list across re-renders keeps the current track playing.
+ * Empty urls list means silence.
+ */
 export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
   const audioElement = React.useRef<HTMLAudioElement | null>(null);
-  const urls = nullableUrls.filter((x) => x);
-  const [url, setUrl] = React.useState(getRandom(urls));
+  const urls = nullableUrls.filter((x): x is string => !!x);
+  const urlsKey = urls.join("\n");
+  const urlsRef = React.useRef(urls);
+  urlsRef.current = urls;
   const isHidden = useDocumentHidden();
+
+  const playRandomUrl = React.useCallback(() => {
+    const audio = audioElement.current;
+    if (!audio) {
+      return;
+    }
+    const url = getRandom(urlsRef.current);
+    if (!url) {
+      audio.pause();
+      audio.removeAttribute("src");
+      return;
+    }
+    audio.src = url;
+    if (document.visibilityState !== "hidden") {
+      audio.volume = 0.8;
+      void audio.play();
+    }
+  }, []);
+
+  React.useEffect(() => {
+    playRandomUrl();
+  }, [urlsKey]);
 
   React.useEffect(() => {
     if (isHidden) {
@@ -34,7 +67,7 @@ export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
     }
 
     const play = () => {
-      if (!audioElement.current) {
+      if (!audioElement.current || !audioElement.current.getAttribute("src")) {
         return;
       }
       audioElement.current.volume = 0.8;
@@ -47,20 +80,7 @@ export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
       document.removeEventListener("click", play);
       document.removeEventListener("touchstart", play);
     };
-  }, [url, isHidden]);
+  }, [urlsKey, isHidden]);
 
-  if (!url) {
-    return null;
-  }
-  return (
-    <audio
-      autoPlay={!isHidden}
-      controls={false}
-      onEnded={() => {
-        setUrl(getRandom(urls));
-      }}
-      src={url}
-      ref={audioElement}
-    />
-  );
+  return <audio controls={false} onEnded={playRandomUrl} ref={audioElement} />;
 }
