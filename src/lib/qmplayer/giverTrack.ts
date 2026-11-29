@@ -1,3 +1,5 @@
+import { Alea } from "../alea";
+
 /** Music of the quest giver race, index is the race bit in givingRace */
 const RACE_TRACKS = [
   "QuestSoundtrack.ForQuest_MalocHymn",
@@ -15,9 +17,5 @@ export function getGiverTrack(givingRace: number, seed: string): string {
   const allowed = RACE_TRACKS.filter((_, i) => givingRace & (1 << i));
   const tracks = allowed.length > 0 ? allowed : RACE_TRACKS;
 
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return tracks[hash % tracks.length];
+  return tracks[new Alea(seed).random(tracks.length)];
 }
