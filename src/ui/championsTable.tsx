@@ -21,6 +21,10 @@ interface VerifyState {
 
 const VISIBLE_GAME_NAMES = 10;
 
+function knownGameNamesList(champion: ChampionPublic, knownNames: Set<string>): string[] {
+  return gameNamesList(champion).filter((name) => knownNames.has(name));
+}
+
 @observer
 export class ChampionsTabContainer extends React.Component<
   {
@@ -47,6 +51,11 @@ export class ChampionsTabContainer extends React.Component<
   private cursor: ChampionsCursor | null = null;
   private loadInFlight = false;
   private firstPageLoaded = false;
+
+  /** QMM index names; unknown quests in a champions row are not shown or verified */
+  private knownQuestNames(): Set<string> {
+    return new Set(this.props.store.index.quests.map((q) => q.gameName));
+  }
 
   private mounted = false;
   private readonly worker: WorkerPromise = new WorkerPromise("worker.js");
@@ -113,7 +122,7 @@ export class ChampionsTabContainer extends React.Component<
     if (existing && existing.status === "running") {
       return;
     }
-    const initialGames = gameNamesList(champion).map((gameName) => ({
+    const initialGames = knownGameNamesList(champion, this.knownQuestNames()).map((gameName) => ({
       gameName,
       validateStatus: "unknown" as QuestValidateStatus,
     }));
@@ -179,7 +188,7 @@ export class ChampionsTabContainer extends React.Component<
       });
     }
 
-    const names = gameNamesList(champion);
+    const names = knownGameNamesList(champion, this.knownQuestNames());
     const expanded = !!this.expandedUserIds.get(champion.userId);
     const visible = expanded ? names : names.slice(0, VISIBLE_GAME_NAMES);
     const hidden = names.length - visible.length;
@@ -249,6 +258,10 @@ export class ChampionsTabContainer extends React.Component<
           <tbody>
             {champions.map((champion) => {
               const verify = this.verifyByUserId.get(champion.userId);
+              const wonCount =
+                verify && verify.status === "done"
+                  ? verify.games.filter((g) => g.validateStatus === "validated").length
+                  : knownGameNamesList(champion, this.knownQuestNames()).length;
               const itIsYou =
                 !!store.firebaseLoggedIn && champion.userId === store.firebaseLoggedIn.uid;
               const name = champion.name || l.championNoName;
@@ -256,7 +269,7 @@ export class ChampionsTabContainer extends React.Component<
                 <tr key={champion.userId} className={itIsYou ? "champions-you" : undefined}>
                   <td className="name">{itIsYou ? <b>{name}</b> : name}</td>
                   <td className="count" data-label={l.championWonGames + ":"}>
-                    <span className="game-menu-row-passed">{champion.gamesWonCount}</span>
+                    <span className="game-menu-row-passed">{wonCount}</span>
                   </td>
                   <td className="games">{this.renderGameNames(champion, verify)}</td>
                   <td className="verify">
