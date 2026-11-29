@@ -510,21 +510,20 @@ export function QuestPlay({
   const musicAndSound = (
     <>
       {isMusic ? (
-        uistate.trackName ? (
-          <Music
-            urls={[transformMedianameToUrl(uistate.trackName, "track")]}
-            key={uistate.trackName}
-          />
-        ) : defaultMusicList ? (
-          <Music
-            urls={defaultMusicList.map(
-              (fileName) =>
-                // defaultMusicList is provided as list of ["music/trackName.mp3"]
-                // so transformMedianameToUrl will not work
-                DATA_DIR + fileName,
-            )}
-          />
-        ) : null
+        <Music
+          urls={
+            uistate.trackName
+              ? [transformMedianameToUrl(uistate.trackName, "track")]
+              : defaultMusicList
+              ? defaultMusicList.map(
+                  (fileName) =>
+                    // defaultMusicList is provided as list of ["music/trackName.mp3"]
+                    // so transformMedianameToUrl will not work
+                    DATA_DIR + fileName,
+                )
+              : []
+          }
+        />
       ) : null}
 
       {isMusic && uistate.soundName ? (

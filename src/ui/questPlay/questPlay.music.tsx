@@ -19,14 +19,22 @@ function useDocumentHidden() {
   return hidden;
 }
 
+/**
+ * Keeps one persistent <audio> element and only changes its src.
+ * Safari (especially iOS) allows playback per media element after a user gesture,
+ * so a newly created <audio> element may fail to play until the next click.
+ */
 export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
   const audioElement = React.useRef<HTMLAudioElement | null>(null);
-  const urls = nullableUrls.filter((x) => x);
-  const [url, setUrl] = React.useState(getRandom(urls));
+  const urls = nullableUrls.map((x) => x || "").filter((x) => x);
+  const urlsKey = urls.join("\n");
+  const [endedCount, setEndedCount] = React.useState(0);
+  // New random track when the list changes or the current track ends
+  const url = React.useMemo(() => getRandom(urls), [urlsKey, endedCount]);
   const isHidden = useDocumentHidden();
 
   React.useEffect(() => {
-    if (isHidden) {
+    if (isHidden || !url) {
       if (audioElement.current) {
         void audioElement.current.pause();
       }
@@ -47,19 +55,15 @@ export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
       document.removeEventListener("click", play);
       document.removeEventListener("touchstart", play);
     };
-  }, [url, isHidden]);
+  }, [url, endedCount, isHidden]);
 
-  if (!url) {
-    return null;
-  }
   return (
     <audio
-      autoPlay={!isHidden}
       controls={false}
       onEnded={() => {
-        setUrl(getRandom(urls));
+        setEndedCount(endedCount + 1);
       }}
-      src={url}
+      src={url || undefined}
       ref={audioElement}
     />
   );
