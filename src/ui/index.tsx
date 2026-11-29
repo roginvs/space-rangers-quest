@@ -291,6 +291,7 @@ class MainLoader extends React.Component<{}> {
             saveCustomQuest: store.db.saveCustomQuest,
             getMyUserId: store.db.getMyUserId,
           }}
+          defaultMusicList={store.defaultMusicList}
         />
       );
     } else if (tab0 === "quests") {
