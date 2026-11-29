@@ -2,7 +2,7 @@ import { Alea } from "../alea";
 
 /** Music of the quest giver race, index is the race bit in givingRace */
 const RACE_TRACKS = [
-  "QuestSoundtrack.ForQuest_MalocHymn",
+  "QuestSoundtrack.ForQuest_Fighter",
   "QuestSoundtrack.ForQuest_Peleng",
   "QuestSoundtrack.ForQuest_People",
   "QuestSoundtrack.ForQuest_Fei",
