@@ -507,14 +507,13 @@ export function QuestPlay({
     </>
   );
 
-  const trackUrl = transformMedianameToUrl(uistate.trackName, "track");
   const musicAndSound = (
     <>
       {isMusic ? (
         <Music
           urls={
-            trackUrl
-              ? [trackUrl]
+            uistate.trackName
+              ? [transformMedianameToUrl(uistate.trackName, "track")]
               : defaultMusicList
               ? defaultMusicList.map(
                   (fileName) =>
