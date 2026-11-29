@@ -254,6 +254,10 @@ export class ChampionsTabContainer extends React.Component<
           <tbody>
             {champions.map((champion) => {
               const verify = this.verifyByUserId.get(champion.userId);
+              const wonCount =
+                verify && verify.status === "done"
+                  ? verify.games.filter((g) => g.validateStatus === "validated").length
+                  : knownGameNamesList(champion, this.knownQuestNames()).length;
               const itIsYou =
                 !!store.firebaseLoggedIn && champion.userId === store.firebaseLoggedIn.uid;
               const name = champion.name || l.championNoName;
@@ -261,9 +265,7 @@ export class ChampionsTabContainer extends React.Component<
                 <tr key={champion.userId} className={itIsYou ? "champions-you" : undefined}>
                   <td className="name">{itIsYou ? <b>{name}</b> : name}</td>
                   <td className="count" data-label={l.championWonGames + ":"}>
-                    <span className="game-menu-row-passed">
-                      {knownGameNamesList(champion, this.knownQuestNames()).length}
-                    </span>
+                    <span className="game-menu-row-passed">{wonCount}</span>
                   </td>
                   <td className="games">{this.renderGameNames(champion, verify)}</td>
                   <td className="verify">
