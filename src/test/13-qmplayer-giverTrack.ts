@@ -31,7 +31,7 @@ describe("Giver race music", function () {
   it("Single race quest gives its track", () => {
     for (const seed of ["a", "b", "seed1"]) {
       assert.strictEqual(getGiverTrack(16, seed), "QuestSoundtrack.ForQuest_Gaal");
-      assert.strictEqual(getGiverTrack(1, seed), "QuestSoundtrack.ForQuest_MalocHymn");
+      assert.strictEqual(getGiverTrack(1, seed), "QuestSoundtrack.ForQuest_Maloc");
     }
     const gaalQuest = { ...quest, givingRace: 16 };
     const ui = getUIState(gaalQuest, initGame(gaalQuest, "a"), DEFAULT_RUS_PLAYER);
