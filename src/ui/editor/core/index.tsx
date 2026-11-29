@@ -83,10 +83,12 @@ export function EditorCore({
   questsToLoad,
   onExit,
   cloudQuestProps,
+  defaultMusicList,
 }: {
   questsToLoad: Game[];
   onExit: () => void;
   cloudQuestProps: CloudQuestsProps;
+  defaultMusicList: string[];
 }) {
   const { quest, setQuest: saveQuestToIdb, undo, redo } = useIdb();
 
@@ -526,7 +528,7 @@ export function EditorCore({
           Player: quest.strings.Ranger,
         }}
         setGameState={(newState) => setIsPlaying({ gameState: newState })}
-        defaultMusicList={undefined}
+        defaultMusicList={defaultMusicList}
         isMusic={true}
         setIsMusic={() => {}}
         onExit={() => setIsPlaying(null)}
