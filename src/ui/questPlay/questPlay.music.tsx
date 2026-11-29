@@ -28,9 +28,8 @@ function useDocumentHidden() {
  * Same urls list across re-renders keeps the current track playing.
  * Empty urls list means silence.
  */
-export function Music({ urls: nullableUrls }: { urls: (string | null)[] }) {
+export function Music({ urls }: { urls: string[] }) {
   const audioElement = React.useRef<HTMLAudioElement | null>(null);
-  const urls = nullableUrls.filter((x): x is string => !!x);
   const urlsKey = urls.join("\n");
   const urlsRef = React.useRef(urls);
   urlsRef.current = urls;
