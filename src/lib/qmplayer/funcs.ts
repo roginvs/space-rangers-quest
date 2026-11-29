@@ -20,6 +20,7 @@ import { JUMP_I_AGREE, JUMP_NEXT, JUMP_GO_BACK_TO_SHIP, DEFAULT_DAYS_TO_PASS_QUE
 import { assertNever } from "../../assertNever";
 import * as assert from "assert";
 import { Player, Lang, DEFAULT_RUS_PLAYER } from "./player";
+import { getGiverTrack } from "./giverTrack";
 
 export type Quest = DeepImmutable<QM>;
 
@@ -295,7 +296,7 @@ export function getUIState(
       ],
       gameState: "running",
       imageName: null,
-      trackName: null,
+      trackName: getGiverTrack(quest.givingRace, state.aleaSeed),
       soundName: null,
     };
   } else if (state.state === "jump") {
@@ -483,7 +484,7 @@ export function getUIState(
       choices: [],
       gameState: "win",
       imageName: null,
-      trackName: null,
+      trackName: getGiverTrack(quest.givingRace, state.aleaSeed),
       soundName: null,
     };
   } else {
