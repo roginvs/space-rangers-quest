@@ -7,7 +7,7 @@ import { Store } from "./store";
 import { ChampionPublic, ChampionsCursor } from "./db/defs";
 import { DATA_DIR } from "./consts";
 import { WorkerPromise } from "./worker";
-import { championSeeds, knownGameNamesList, verifyChampionGame } from "./db/utils";
+import { championSeeds, gameNamesList, verifyChampionGame } from "./db/utils";
 import { NearBottomSentinel } from "./nearBottomSentinel";
 
 import "./champions.css";
@@ -20,6 +20,10 @@ interface VerifyState {
 }
 
 const VISIBLE_GAME_NAMES = 10;
+
+function knownGameNamesList(champion: ChampionPublic, knownNames: Set<string>): string[] {
+  return gameNamesList(champion).filter((name) => knownNames.has(name));
+}
 
 @observer
 export class ChampionsTabContainer extends React.Component<
