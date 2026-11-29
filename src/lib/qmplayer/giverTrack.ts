@@ -17,5 +17,6 @@ export function getGiverTrack(givingRace: number, seed: string): string {
   const allowed = RACE_TRACKS.filter((_, i) => givingRace & (1 << i));
   const tracks = allowed.length > 0 ? allowed : RACE_TRACKS;
 
-  return tracks[new Alea(seed).random(tracks.length)];
+  // Own suffix so the choice does not repeat the first random number of the game
+  return tracks[new Alea(seed + "giver").random(tracks.length)];
 }
