@@ -109,7 +109,10 @@ export function CloudQuestsOverlay({
           filename: questName,
           isPublic,
         });
-        toast(`Сохранено!`);
+        // Defer: onClose → onChange re-renders EditorCore in the same tick, and
+        // react-toastify then mounts the toast already inactive, so enter+exit
+        // animations both apply and it disappears in ~1s.
+        setTimeout(() => toast(`Сохранено!`), 0);
       })
       .catch((e) => {
         setBusy(false);
