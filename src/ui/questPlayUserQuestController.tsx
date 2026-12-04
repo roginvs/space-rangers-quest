@@ -1,11 +1,12 @@
 import * as React from "react";
 import { observer } from "mobx-react";
 import { Store } from "./store";
-import { Quest, GameState, getUIState } from "../lib/qmplayer/funcs";
+import { Quest, GameState } from "../lib/qmplayer/funcs";
 import { toJS } from "mobx";
 import { parse } from "../lib/qmreader";
 import Pako from "pako";
 import { QuestPlay } from "./questPlay/questPlay";
+import { initGameFromLog } from "../lib/qmplayer/replay";
 
 interface UserQuestControllerState {
   game: null | string | Quest;
@@ -50,9 +51,7 @@ export class QuestPlayUserQuestController extends React.Component<
     const latestLoad = await this.props.store.db.loadCustomGame(gameSaveKey);
     if (latestLoad) {
       try {
-        // Verify it is working so UI will not crash
-        getUIState(quest, latestLoad, this.props.store.player);
-        gameState = latestLoad;
+        gameState = initGameFromLog(quest, latestLoad.aleaSeed, latestLoad.performedJumps);
       } catch {}
     }
 
