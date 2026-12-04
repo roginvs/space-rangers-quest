@@ -2,7 +2,8 @@ import * as React from "react";
 import { Quest, GameState, getUIState } from "../../lib/qmplayer/funcs";
 import { getAllMediaFromQmm } from "../../lib/getAllMediaFromQmm";
 import { initGame, performJump, JUMP_I_AGREE } from "../../lib/qmplayer";
-import { DEFAULT_RUS_PLAYER, Player } from "../../lib/qmplayer/player";
+import { initGameFromLog } from "../../lib/qmplayer/replay";
+import { Player } from "../../lib/qmplayer/player";
 import { Loader, DivFadeinCss, ErrorInfo } from "../common";
 import { QuestReplaceTags } from "../questReplaceTags";
 import { QuestTextWave } from "./questPlay.text";
@@ -97,16 +98,11 @@ function initGameFromDebugState(decoded: ReturnType<typeof decodeDebugState>, qu
   if (!decoded) {
     return;
   }
-  let gameState = initGame(quest, decoded.aleaSeed);
-
-  for (const jumpId of decoded.performedJumpsIds) {
-    const uiState = getUIState(quest, gameState, DEFAULT_RUS_PLAYER);
-    if (!uiState.choices.find((x) => x.jumpId === jumpId)) {
-      break;
-    }
-    gameState = performJump(jumpId, quest, gameState, new Date().getTime());
-  }
-  return gameState;
+  return initGameFromLog(
+    quest,
+    decoded.aleaSeed,
+    decoded.performedJumpsIds.map((jumpId) => ({ jumpId })),
+  );
 }
 
 function getDebugText(quest: Quest, gameState: GameState) {
