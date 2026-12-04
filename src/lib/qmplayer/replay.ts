@@ -16,9 +16,16 @@ export function initGameFromLog(
 
   for (const step of performedJumps) {
     const uiState = getUIState(quest, gameState, DEFAULT_RUS_PLAYER);
-    if (!uiState.choices.find((x) => x.jumpId === step.jumpId && x.active)) {
+    const choice = uiState.choices.find((x) => x.jumpId === step.jumpId);
+    if (!choice) {
       console.warn(
-        `initGameFromLog: jumpId=${step.jumpId} is not available after ${gameState.performedJumps.length} jumps, stopping`,
+        `initGameFromLog: jumpId=${step.jumpId} is not present in choices after ${gameState.performedJumps.length} jumps, stopping`,
+      );
+      break;
+    }
+    if (!choice.active) {
+      console.warn(
+        `initGameFromLog: jumpId=${step.jumpId} is not active after ${gameState.performedJumps.length} jumps, stopping`,
       );
       break;
     }

@@ -64,6 +64,21 @@ function remumberLocation(quest: Quest, fromId: number, toId: number): Quest {
   };
 }
 
+function collectWarnings<T>(fn: () => T): { result: T; warnings: string[] } {
+  const warnings: string[] = [];
+  const originalWarn = console.warn;
+  console.warn = (message?: unknown) => {
+    if (typeof message === "string") {
+      warnings.push(message);
+    }
+  };
+  try {
+    return { result: fn(), warnings };
+  } finally {
+    console.warn = originalWarn;
+  }
+}
+
 describe(`Restoring a saved game by replaying jumps`, function () {
   const data = fs.readFileSync(__dirname + `/../../src/test/saveAndValidation.qm`);
   const quest = parse(data);
@@ -105,7 +120,7 @@ describe(`Restoring a saved game by replaying jumps`, function () {
     assert.ok(uiState.choices.some((c) => c.jumpId === JUMP_GO_BACK_TO_SHIP));
   });
 
-  it(`stops at the last valid state if a later jump is no longer available`, () => {
+  it(`stops at the last valid state if a later jump is not present in choices`, () => {
     const saved = playToWin(quest);
     const missingJumpId = saved.performedJumps[3].jumpId;
     const modified: Quest = {
@@ -114,9 +129,35 @@ describe(`Restoring a saved game by replaying jumps`, function () {
         j.id === missingJumpId ? { ...j, id: ((j.id as number) + 10000) as typeof j.id } : j,
       ),
     };
-    const replayed = initGameFromLog(modified, saved.aleaSeed, saved.performedJumps);
+    const { result: replayed, warnings } = collectWarnings(() =>
+      initGameFromLog(modified, saved.aleaSeed, saved.performedJumps),
+    );
     assert.ok(replayed.performedJumps.length < saved.performedJumps.length);
     assert.strictEqual(replayed.performedJumps.length, 3);
     assert.doesNotThrow(() => getUIState(modified, replayed, DEFAULT_RUS_PLAYER));
+    assert.ok(
+      warnings.some((w) => w.includes(`jumpId=${missingJumpId} is not present in choices`)),
+    );
+  });
+
+  it(`stops at the last valid state if a later jump is present but not active`, () => {
+    const saved = playToWin(quest);
+    const inactiveJumpId = saved.performedJumps[3].jumpId;
+    const modified: Quest = {
+      ...quest,
+      jumps: quest.jumps.map((j) =>
+        j.id === inactiveJumpId ? { ...j, formulaToPass: "0", alwaysShow: true } : j,
+      ),
+    };
+    const { result: replayed, warnings } = collectWarnings(() =>
+      initGameFromLog(modified, saved.aleaSeed, saved.performedJumps),
+    );
+    assert.ok(replayed.performedJumps.length < saved.performedJumps.length);
+    assert.strictEqual(replayed.performedJumps.length, 3);
+    assert.doesNotThrow(() => getUIState(modified, replayed, DEFAULT_RUS_PLAYER));
+    const uiState = getUIState(modified, replayed, DEFAULT_RUS_PLAYER);
+    const choice = uiState.choices.find((c) => c.jumpId === inactiveJumpId);
+    assert.ok(choice && choice.active === false);
+    assert.ok(warnings.some((w) => w.includes(`jumpId=${inactiveJumpId} is not active`)));
   });
 });
