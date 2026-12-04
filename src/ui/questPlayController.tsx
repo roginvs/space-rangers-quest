@@ -17,7 +17,7 @@ import { observer } from "mobx-react";
 import { Store } from "./store";
 
 import { QuestPlay } from "./questPlay/questPlay";
-import { initGameFromLog } from "../lib/qmplayer/replay";
+import { attachQuestHash, restoreSavedGame } from "../lib/qmplayer/replay";
 import { toJS } from "mobx";
 import { ErrorInfo } from "./common";
 import { Progress } from "reactstrap";
@@ -72,7 +72,7 @@ export class QuestPlayController extends React.Component<
     })) as Quest;
 
     const saved = await this.props.store.db.getLocalSaving(this.props.gameName);
-    const gameState = saved ? initGameFromLog(quest, saved.aleaSeed, saved.performedJumps) : saved;
+    const gameState = saved ? restoreSavedGame(quest, saved) : saved;
 
     this.setState({
       quest,
@@ -84,8 +84,10 @@ export class QuestPlayController extends React.Component<
     this.setState({
       thinkingSavingGame: true,
     });
+    const quest = this.state.quest;
+    const toSave = gameState && quest ? attachQuestHash(quest, gameState) : gameState;
     this.props.store.db
-      .saveGame(this.props.gameName, gameState)
+      .saveGame(this.props.gameName, toSave)
       .catch((e) => console.warn(e))
       .then(() =>
         this.setState({
