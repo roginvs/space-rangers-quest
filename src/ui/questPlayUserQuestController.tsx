@@ -6,7 +6,7 @@ import { toJS } from "mobx";
 import { parse } from "../lib/qmreader";
 import Pako from "pako";
 import { QuestPlay } from "./questPlay/questPlay";
-import { initGameFromLog } from "../lib/qmplayer/replay";
+import { attachQuestHash, restoreSavedGame } from "../lib/qmplayer/replay";
 
 interface UserQuestControllerState {
   game: null | string | Quest;
@@ -51,7 +51,7 @@ export class QuestPlayUserQuestController extends React.Component<
     const latestLoad = await this.props.store.db.loadCustomGame(gameSaveKey);
     if (latestLoad) {
       try {
-        gameState = initGameFromLog(quest, latestLoad.aleaSeed, latestLoad.performedJumps);
+        gameState = restoreSavedGame(quest, latestLoad);
       } catch {}
     }
 
@@ -98,16 +98,19 @@ export class QuestPlayUserQuestController extends React.Component<
       );
     }
 
+    const quest = this.state.game;
     return (
       <QuestPlay
-        quest={this.state.game}
+        quest={quest}
         gameState={this.state.gameState}
         player={toJS(this.props.store.player)}
         setGameState={(newState) => {
           if (this.state.gameSaveKey) {
-            this.props.store.db.saveCustomGame(this.state.gameSaveKey, newState).catch((e) => {
-              console.error(e);
-            });
+            this.props.store.db
+              .saveCustomGame(this.state.gameSaveKey, attachQuestHash(quest, newState))
+              .catch((e) => {
+                console.error(e);
+              });
           }
           this.setState({
             gameState: newState,
