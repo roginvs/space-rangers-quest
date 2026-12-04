@@ -16,7 +16,7 @@ export function initGameFromLog(
 
   for (const step of performedJumps) {
     const uiState = getUIState(quest, gameState, DEFAULT_RUS_PLAYER);
-    if (!uiState.choices.find((x) => x.jumpId === step.jumpId)) {
+    if (!uiState.choices.find((x) => x.jumpId === step.jumpId && x.active)) {
       console.warn(
         `initGameFromLog: jumpId=${step.jumpId} is not available after ${gameState.performedJumps.length} jumps, stopping`,
       );
