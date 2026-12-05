@@ -143,7 +143,10 @@ export function substitute(
           random,
           diamondIndex,
         );
-        str = str.slice(0, dIndex) + clr + paramString + clrEnd + str.slice(scanIndex);
+        const replacement = clr + paramString + clrEnd;
+        str = str.slice(0, dIndex) + replacement + str.slice(scanIndex);
+        // scanIndex is an index in the old string, continue right after the replaced text
+        scanIndex = dIndex + replacement.length;
         break;
       }
     }
