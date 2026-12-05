@@ -22,9 +22,11 @@ export function CloudQuestsOverlay({
   quest: QuestWithMetadata;
   onClose: (newQuest: QuestWithMetadata | undefined) => void;
 } & CloudQuestsProps) {
+  const [lastSaved, setLastSaved] = React.useState<QuestWithMetadata | undefined>(undefined);
+
   useOnDocumentKeyUp((e) => {
     if (e.key === "Escape") {
-      onClose(undefined);
+      onClose(lastSaved);
     }
   });
 
@@ -104,15 +106,12 @@ export function CloudQuestsOverlay({
     })
       .then(() => {
         setBusy(false);
-        onClose({
+        setLastSaved({
           ...quest,
           filename: questName,
           isPublic,
         });
-        // Defer: onClose → onChange re-renders EditorCore in the same tick, and
-        // react-toastify then mounts the toast already inactive, so enter+exit
-        // animations both apply and it disappears in ~1s.
-        setTimeout(() => toast(`Сохранено!`), 0);
+        toast(`Сохранено!`);
       })
       .catch((e) => {
         setBusy(false);
@@ -174,7 +173,7 @@ export function CloudQuestsOverlay({
       wide={true}
       position="absolute"
       headerText={`Загрузка и выгрузка в облако`}
-      onClose={() => onClose(undefined)}
+      onClose={() => onClose(lastSaved)}
     >
       <Nav tabs>
         <NavItem>
