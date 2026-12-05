@@ -129,13 +129,7 @@ describe("Checking substitute with replacement shorter than the tag", function (
   ]) {
     it(`Substitute '${str}' into '${expected}'`, () =>
       assert.equal(
-        substitute(
-          str,
-          player,
-          [10, 20, 30],
-          paramShowInfos,
-          createDetermenisticRandom([5, 6, 7]),
-        ),
+        substitute(str, player, [10, 20, 30], paramShowInfos, createDetermenisticRandom([5, 6, 7])),
         expected,
       ));
   }
