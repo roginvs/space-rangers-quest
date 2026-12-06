@@ -120,15 +120,13 @@ export function substitute(
         formula = insideCurlyBracketsMatch[1];
       }
 
-      if (paramValues[paramIndex] !== undefined) {
-        paramValue = calculate(formula, paramValues, random);
-      }
+      paramValue = calculate(formula, paramValues, random);
     } else {
       console.warn(`Unknown symbol in '${str}' at ${scanIndex}`);
       break;
     }
 
-    if (paramValue === undefined) {
+    if (paramValue === undefined || paramShowInfos[paramIndex] === undefined) {
       str = str.slice(0, dIndex) + clr + "UNKNOWN_PARAM" + clrEnd + str.slice(scanIndex);
       searchPosition = dIndex + clr.length + "UNKNOWN_PARAM".length + clrEnd.length;
       continue;
