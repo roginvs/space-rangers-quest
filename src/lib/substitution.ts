@@ -75,9 +75,8 @@ export function substitute(
     }
     const paramIndex = parseInt(paramIndexStr) - 1;
 
-    // Find the end of the whole [dN] / [dN:formula] tag first,
-    // so every branch can splice the tag out completely.
-    let formula: string | undefined;
+    let paramValue = paramValues[paramIndex];
+
     if (str[scanIndex] === "]") {
       // Just keep param value as is
       scanIndex++;
@@ -115,27 +114,24 @@ export function substitute(
       }
       const formulaWithMaybeCurlyBrackets = str.substring(formulaStartIndex, formulaEndIndex);
 
-      formula = formulaWithMaybeCurlyBrackets;
+      let formula = formulaWithMaybeCurlyBrackets;
       const insideCurlyBracketsMatch = formulaWithMaybeCurlyBrackets.match(/\s*\{(.*)\}\s*/);
       if (insideCurlyBracketsMatch) {
         formula = insideCurlyBracketsMatch[1];
+      }
+
+      if (paramValues[paramIndex] !== undefined) {
+        paramValue = calculate(formula, paramValues, random);
       }
     } else {
       console.warn(`Unknown symbol in '${str}' at ${scanIndex}`);
       break;
     }
 
-    let paramValue = paramValues[paramIndex];
-
     if (paramValue === undefined) {
-      const replacement = clr + "UNKNOWN_PARAM" + clrEnd;
-      str = str.slice(0, dIndex) + replacement + str.slice(scanIndex);
-      searchPosition = dIndex + replacement.length;
+      str = str.slice(0, dIndex) + clr + "UNKNOWN_PARAM" + clrEnd + str.slice(scanIndex);
+      searchPosition = dIndex + clr.length + "UNKNOWN_PARAM".length + clrEnd.length;
       continue;
-    }
-
-    if (formula !== undefined) {
-      paramValue = calculate(formula, paramValues, random);
     }
 
     // TODO: This is very similar to getParamsState function, maybe better to refactor
@@ -149,10 +145,8 @@ export function substitute(
           random,
           diamondIndex,
         );
-        const replacement = clr + paramString + clrEnd;
-        str = str.slice(0, dIndex) + replacement + str.slice(scanIndex);
-        // scanIndex is an index in the old string, continue right after the replaced text
-        scanIndex = dIndex + replacement.length;
+        str = str.slice(0, dIndex) + clr + paramString + clrEnd + str.slice(scanIndex);
+        scanIndex = dIndex + clr.length + paramString.length + clrEnd.length;
         break;
       }
     }
