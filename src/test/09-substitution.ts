@@ -134,3 +134,23 @@ describe("Checking substitute with replacement shorter than the tag", function (
       ));
   }
 });
+
+describe("Checking substitute for unknown params", function () {
+  const paramShowInfos = [
+    { showingInfo: [{ from: 0, to: 100, str: "One" }] },
+    { showingInfo: [{ from: 0, to: 100, str: "Two" }] },
+  ];
+
+  for (const [str, expected] of [
+    ["[d666][d1]", "<clr>UNKNOWN_PARAM<clrEnd><clr>One<clrEnd>"],
+    ["[d666:1+1+1+1+1+1][d1]", "<clr>UNKNOWN_PARAM<clrEnd><clr>One<clrEnd>"],
+    ["[d666:{1+1+1+1}] [d2]", "<clr>UNKNOWN_PARAM<clrEnd> <clr>Two<clrEnd>"],
+    ["Unknown [d666:10+15]", "Unknown <clr>UNKNOWN_PARAM<clrEnd>"],
+  ]) {
+    it(`Substitute '${str}' into '${expected}'`, () =>
+      assert.equal(
+        substitute(str, player, [10, 20, 30], paramShowInfos, createDetermenisticRandom([5, 6, 7])),
+        expected,
+      ));
+  }
+});

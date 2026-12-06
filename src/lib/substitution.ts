@@ -75,14 +75,9 @@ export function substitute(
     }
     const paramIndex = parseInt(paramIndexStr) - 1;
 
-    let paramValue = paramValues[paramIndex];
-
-    if (paramValue === undefined) {
-      scanIndex++;
-      str = str.slice(0, dIndex) + clr + "UNKNOWN_PARAM" + clrEnd + str.slice(scanIndex);
-      continue;
-    }
-
+    // Find the end of the whole [dN] / [dN:formula] tag first,
+    // so every branch can splice the tag out completely.
+    let formula: string | undefined;
     if (str[scanIndex] === "]") {
       // Just keep param value as is
       scanIndex++;
@@ -120,16 +115,27 @@ export function substitute(
       }
       const formulaWithMaybeCurlyBrackets = str.substring(formulaStartIndex, formulaEndIndex);
 
-      let formula = formulaWithMaybeCurlyBrackets;
+      formula = formulaWithMaybeCurlyBrackets;
       const insideCurlyBracketsMatch = formulaWithMaybeCurlyBrackets.match(/\s*\{(.*)\}\s*/);
       if (insideCurlyBracketsMatch) {
         formula = insideCurlyBracketsMatch[1];
       }
-
-      paramValue = calculate(formula, paramValues, random);
     } else {
       console.warn(`Unknown symbol in '${str}' at ${scanIndex}`);
       break;
+    }
+
+    let paramValue = paramValues[paramIndex];
+
+    if (paramValue === undefined) {
+      const replacement = clr + "UNKNOWN_PARAM" + clrEnd;
+      str = str.slice(0, dIndex) + replacement + str.slice(scanIndex);
+      searchPosition = dIndex + replacement.length;
+      continue;
+    }
+
+    if (formula !== undefined) {
+      paramValue = calculate(formula, paramValues, random);
     }
 
     // TODO: This is very similar to getParamsState function, maybe better to refactor
