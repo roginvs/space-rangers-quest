@@ -75,13 +75,7 @@ export function substitute(
     }
     const paramIndex = parseInt(paramIndexStr) - 1;
 
-    let paramValue = paramValues[paramIndex];
-
-    if (paramValue === undefined) {
-      scanIndex++;
-      str = str.slice(0, dIndex) + clr + "UNKNOWN_PARAM" + clrEnd + str.slice(scanIndex);
-      continue;
-    }
+    let paramValue = paramIndex < paramValues.length ? paramValues[paramIndex] : undefined;
 
     if (str[scanIndex] === "]") {
       // Just keep param value as is
@@ -126,10 +120,18 @@ export function substitute(
         formula = insideCurlyBracketsMatch[1];
       }
 
-      paramValue = calculate(formula, paramValues, random);
+      if (paramIndex < paramValues.length) {
+        paramValue = calculate(formula, paramValues, random);
+      }
     } else {
       console.warn(`Unknown symbol in '${str}' at ${scanIndex}`);
       break;
+    }
+
+    if (paramValue === undefined || paramIndex >= paramShowInfos.length) {
+      str = str.slice(0, dIndex) + clr + "UNKNOWN_PARAM" + clrEnd + str.slice(scanIndex);
+      searchPosition = dIndex + clr.length + "UNKNOWN_PARAM".length + clrEnd.length;
+      continue;
     }
 
     // TODO: This is very similar to getParamsState function, maybe better to refactor
@@ -144,6 +146,7 @@ export function substitute(
           diamondIndex,
         );
         str = str.slice(0, dIndex) + clr + paramString + clrEnd + str.slice(scanIndex);
+        scanIndex = dIndex + clr.length + paramString.length + clrEnd.length;
         break;
       }
     }
