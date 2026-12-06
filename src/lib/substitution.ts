@@ -75,7 +75,7 @@ export function substitute(
     }
     const paramIndex = parseInt(paramIndexStr) - 1;
 
-    let paramValue = paramValues[paramIndex];
+    let paramValue = paramIndex < paramValues.length ? paramValues[paramIndex] : undefined;
 
     if (str[scanIndex] === "]") {
       // Just keep param value as is
@@ -120,7 +120,7 @@ export function substitute(
         formula = insideCurlyBracketsMatch[1];
       }
 
-      if (paramValues[paramIndex] !== undefined) {
+      if (paramIndex < paramValues.length) {
         paramValue = calculate(formula, paramValues, random);
       }
     } else {
