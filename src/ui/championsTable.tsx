@@ -20,6 +20,8 @@ interface VerifyState {
 }
 
 const VISIBLE_GAME_NAMES = 10;
+/** When false, every row shows the full quest list and the "and N more" control is hidden. */
+const CHAMPIONS_COLLAPSE_ENABLED = false;
 
 function knownGameNamesList(champion: ChampionPublic, knownNames: Set<string>): string[] {
   return gameNamesList(champion).filter((name) => knownNames.has(name));
@@ -189,7 +191,7 @@ export class ChampionsTabContainer extends React.Component<
     }
 
     const names = knownGameNamesList(champion, this.knownQuestNames());
-    const expanded = !!this.expandedUserIds.get(champion.userId);
+    const expanded = !CHAMPIONS_COLLAPSE_ENABLED || !!this.expandedUserIds.get(champion.userId);
     const visible = expanded ? names : names.slice(0, VISIBLE_GAME_NAMES);
     const hidden = names.length - visible.length;
     const expand = (e: React.SyntheticEvent) => {
