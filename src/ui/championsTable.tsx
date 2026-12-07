@@ -206,7 +206,7 @@ export class ChampionsTabContainer extends React.Component<
             <a href={`#/quests/${gameName}`}>{gameName}</a>
           </span>
         ))}
-        {CHAMPIONS_COLLAPSE_ENABLED && hidden > 0 ? (
+        {hidden > 0 ? (
           <>
             {" "}
             <span
