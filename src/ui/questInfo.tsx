@@ -46,9 +46,7 @@ export function QuestNotFoundView({
       <div className="text-center mb-3">
         <h4>{questName}</h4>
       </div>
-      <div className="mb-3 bootstrap-style">
-        <QuestReplaceTags str={l.questNotFound} />
-      </div>
+      <div className="mb-3 bootstrap-style text-center">{l.questNotFound}</div>
       {updateInProgress ? (
         <div className="text-center quest-not-found-update">
           <i className="fa fa-spin fa-circle-o-notch" /> {l.questNotFoundUpdate}

@@ -17,7 +17,7 @@ describe("quest not found", () => {
     assert.ok(html.includes("<h4>NewQuest</h4>"));
     assert.ok(html.includes("Квест не найден"));
     assert.ok(!html.includes("<h4>Квест не найден</h4>"));
-    assert.ok(html.includes('class="mb-3 bootstrap-style"'));
+    assert.ok(html.includes('class="mb-3 bootstrap-style text-center"'));
     assert.ok(html.includes("К списку квестов"));
     assert.ok(!html.includes("https://"));
     assert.ok(!html.includes("Происходит обновление"));
@@ -45,6 +45,7 @@ describe("quest not found", () => {
     assert.ok(eng.includes("<h4>NewQuest</h4>"));
     assert.ok(eng.includes("Quest not found"));
     assert.ok(!eng.includes("<h4>Quest not found</h4>"));
+    assert.ok(eng.includes('class="mb-3 bootstrap-style text-center"'));
     assert.ok(eng.includes("An update is in progress. The quest may appear after the update."));
     assert.ok(eng.includes("Back to quests"));
   });
