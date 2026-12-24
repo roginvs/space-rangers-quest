@@ -4,7 +4,12 @@ import { DB } from "./db/db";
 import { GameWonProofs } from "./db/defs";
 import { Player } from "../lib/qmplayer/player";
 import { getLang } from "./lang";
-import { CACHE_MUSIC_NAME_MP3, DATA_DIR, CACHE_IMAGES_NAME } from "./consts";
+import {
+  CACHE_MUSIC_NAME_MP3,
+  DATA_DIR,
+  CACHE_IMAGES_NAME,
+  SKIP_WAITING_MESSAGE_DATA,
+} from "./consts";
 import firebase from "firebase";
 
 type CacheInfo = "no" | "yes" | undefined;
@@ -178,6 +183,12 @@ export class Store {
   @observable waitingServiceWorkerState: ServiceWorkerState | null = null;
   @observable waitingServiceWorker: ServiceWorker | null = null;
   @observable activeServiceWorkerState: ServiceWorkerState | null = null;
+
+  applyWaitingServiceWorkerUpdate() {
+    if (this.waitingServiceWorker) {
+      this.waitingServiceWorker.postMessage(SKIP_WAITING_MESSAGE_DATA);
+    }
+  }
 
   @observable questsListTab: string = QUEST_SEARCH_ALL;
   @observable questsListSearch: string = "";

@@ -76,6 +76,8 @@ const RUS = {
 
   back: "Назад",
   backToList: "К списку квестов",
+  questNotFound: "Квест не найден",
+  questNotFoundUpdate: "Происходит обновление. Возможно, квест появится после обновления.",
 
   installEngineNotStarted: "Ожидание регистрации оффлайн режима",
   installingEngine: "Установка оффлайн режима для приложения",
@@ -215,6 +217,8 @@ const ENG: LangTexts = {
 
   back: "Back",
   backToList: "Back to quests",
+  questNotFound: "Quest not found",
+  questNotFoundUpdate: "An update is in progress. The quest may appear after the update.",
 
   installEngineNotStarted: "Waiting for offline mode registration",
   installingEngine: "Offline application mode is being installed",

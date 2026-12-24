@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Loader, DivFadeinCss, Redirect } from "./common";
+import { DivFadeinCss } from "./common";
 import { LangTexts } from "./lang";
 import { WonProofs, GameWonProofs } from "./db/defs";
 import { Player, Lang } from "../lib/qmplayer/player";
@@ -31,6 +31,99 @@ import {
   QuestStartLineParts,
 } from "../lib/questStartLine";
 import { toggleFullscreen } from "./questPlay/fullscreen";
+
+export function QuestNotFoundView({
+  l,
+  questName,
+  updateInProgress,
+}: {
+  l: LangTexts;
+  questName: string;
+  updateInProgress: boolean;
+}) {
+  return (
+    <DivFadeinCss className="container">
+      <div className="text-center">
+        <h4>{questName}</h4>
+        <h4>{l.questNotFound}</h4>
+        {updateInProgress ? (
+          <div className="quest-not-found-update">
+            <i className="fa fa-spin fa-circle-o-notch" /> {l.questNotFoundUpdate}
+          </div>
+        ) : null}
+        <div className="row justify-content-center quest-not-found-actions">
+          <div className="col-md-4">
+            <button
+              className={classnames("btn btn-block btn-ligth mb-2")}
+              onClick={() => {
+                location.hash = `/quests`;
+              }}
+            >
+              <i className="fa fa-reply" /> {l.backToList}
+            </button>
+          </div>
+        </div>
+      </div>
+    </DivFadeinCss>
+  );
+}
+
+@observer
+export class QuestNotFound extends React.Component<{
+  store: Store;
+  questName: string;
+}> {
+  private updateActivationRequested = false;
+
+  componentDidMount() {
+    this.applyWaitingUpdateIfReady();
+  }
+  componentDidUpdate() {
+    this.applyWaitingUpdateIfReady();
+  }
+  private applyWaitingUpdateIfReady() {
+    const store = this.props.store;
+    if (this.updateActivationRequested) {
+      return;
+    }
+    if (
+      store.serviceWorkerController &&
+      !store.installingServiceWorkerState &&
+      store.waitingServiceWorkerState &&
+      store.waitingServiceWorker
+    ) {
+      this.updateActivationRequested = true;
+      store.applyWaitingServiceWorkerUpdate();
+    }
+  }
+  render() {
+    const store = this.props.store;
+    // index.tsx writes waitingServiceWorkerState, then waitingServiceWorker on
+    // the next line. A MobX observer re-renders only for store fields that
+    // render actually read. Reading the worker into a local variable before
+    // `||` makes that read always happen; after `||` it would be skipped once
+    // waitingServiceWorkerState is already set. Without this subscription the
+    // screen can re-render after the state is written but before the worker
+    // object is written, applyWaitingUpdateIfReady then sees no worker, and
+    // the later worker assignment would not re-render the screen, so the ready
+    // update would not be applied.
+    const waitingServiceWorker = store.waitingServiceWorker;
+    return (
+      <QuestNotFoundView
+        l={store.l}
+        questName={this.props.questName}
+        updateInProgress={
+          !!(
+            store.serviceWorkerController &&
+            (store.installingServiceWorkerState ||
+              store.waitingServiceWorkerState ||
+              waitingServiceWorker)
+          )
+        }
+      />
+    );
+  }
+}
 
 function QuestStartLineView({ parts }: { parts: QuestStartLineParts }) {
   const chunks: React.ReactNode[] = [];
@@ -98,7 +191,7 @@ export class QuestInfo extends React.Component<
     const gameName = this.props.gameName;
     const game = index.quests.find((x) => x.gameName === gameName);
     if (!game) {
-      return <Redirect to="#/" />;
+      return <QuestNotFound store={this.props.store} questName={gameName} />;
     }
     const passedQuest = this.props.store.wonProofs
       ? this.props.store.wonProofs.get(gameName)

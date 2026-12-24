@@ -422,6 +422,14 @@
   overflow-wrap: anywhere;
 }
 
+.quest-not-found-update {
+  margin-top: 1rem;
+}
+
+.quest-not-found-actions {
+  margin-top: 2.5rem;
+}
+
 .quest-start-line {
   display: inline-block;
   margin-top: 2px;
