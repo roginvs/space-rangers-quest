@@ -98,10 +98,15 @@ export class QuestNotFound extends React.Component<{
   }
   render() {
     const store = this.props.store;
-    // A MobX observer only watches store fields read during render. Reading the
-    // worker here, before `||`, keeps the subscription even after
-    // waitingServiceWorkerState is already set, so the screen re-renders when
-    // the waiting worker object itself appears.
+    // index.tsx writes waitingServiceWorkerState, then waitingServiceWorker on
+    // the next line. A MobX observer re-renders only for store fields that
+    // render actually read. Reading the worker into a local variable before
+    // `||` makes that read always happen; after `||` it would be skipped once
+    // waitingServiceWorkerState is already set. Without this subscription the
+    // screen can re-render after the state is written but before the worker
+    // object is written, applyWaitingUpdateIfReady then sees no worker, and
+    // the later worker assignment would not re-render the screen, so the ready
+    // update would not be applied.
     const waitingServiceWorker = store.waitingServiceWorker;
     return (
       <QuestNotFoundView
