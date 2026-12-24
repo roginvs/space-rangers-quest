@@ -32,17 +32,6 @@ import {
 } from "../lib/questStartLine";
 import { toggleFullscreen } from "./questPlay/fullscreen";
 
-export function isServiceWorkerUpdateInProgress(state: {
-  serviceWorkerController: ServiceWorkerState | null;
-  installingServiceWorkerState: ServiceWorkerState | null;
-  waitingServiceWorkerState: ServiceWorkerState | null;
-}): boolean {
-  return !!(
-    state.serviceWorkerController &&
-    (state.installingServiceWorkerState || state.waitingServiceWorkerState)
-  );
-}
-
 export function QuestNotFoundView({
   l,
   questName,
@@ -87,12 +76,12 @@ export class QuestNotFound extends React.Component<{
   private updateActivationRequested = false;
 
   componentDidMount() {
-    this.activateWaitingUpdate();
+    this.applyWaitingUpdateIfReady();
   }
   componentDidUpdate() {
-    this.activateWaitingUpdate();
+    this.applyWaitingUpdateIfReady();
   }
-  private activateWaitingUpdate() {
+  private applyWaitingUpdateIfReady() {
     const store = this.props.store;
     if (this.updateActivationRequested) {
       return;
@@ -109,8 +98,10 @@ export class QuestNotFound extends React.Component<{
   }
   render() {
     const store = this.props.store;
-    // Read the worker itself. `||` would skip it once waitingServiceWorkerState is set,
-    // and then this observer would not update when the worker appears.
+    // A MobX observer only watches store fields read during render. Reading the
+    // worker here, before `||`, keeps the subscription even after
+    // waitingServiceWorkerState is already set, so the screen re-renders when
+    // the waiting worker object itself appears.
     const waitingServiceWorker = store.waitingServiceWorker;
     return (
       <QuestNotFoundView

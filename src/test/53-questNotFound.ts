@@ -3,44 +3,9 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import "mocha";
 import { getLang } from "../ui/lang";
-import { isServiceWorkerUpdateInProgress, QuestNotFoundView } from "../ui/questInfo";
+import { QuestNotFoundView } from "../ui/questInfo";
 
 describe("quest not found", () => {
-  it("treats an update as in progress only while a controlling worker is installing or waiting", () => {
-    assert.strictEqual(
-      isServiceWorkerUpdateInProgress({
-        serviceWorkerController: "activated",
-        installingServiceWorkerState: "installing",
-        waitingServiceWorkerState: null,
-      }),
-      true,
-    );
-    assert.strictEqual(
-      isServiceWorkerUpdateInProgress({
-        serviceWorkerController: "activated",
-        installingServiceWorkerState: null,
-        waitingServiceWorkerState: "installed",
-      }),
-      true,
-    );
-    assert.strictEqual(
-      isServiceWorkerUpdateInProgress({
-        serviceWorkerController: "activated",
-        installingServiceWorkerState: null,
-        waitingServiceWorkerState: null,
-      }),
-      false,
-    );
-    assert.strictEqual(
-      isServiceWorkerUpdateInProgress({
-        serviceWorkerController: null,
-        installingServiceWorkerState: "installing",
-        waitingServiceWorkerState: null,
-      }),
-      false,
-    );
-  });
-
   it("renders the quest name, heading and back button without the update line", () => {
     const html = renderToStaticMarkup(
       React.createElement(QuestNotFoundView, {
