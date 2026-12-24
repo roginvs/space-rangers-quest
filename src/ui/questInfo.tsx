@@ -43,25 +43,27 @@ export function QuestNotFoundView({
 }) {
   return (
     <DivFadeinCss className="container">
-      <div className="text-center">
+      <div className="text-center mb-3">
         <h4>{questName}</h4>
-        <h4>{l.questNotFound}</h4>
-        {updateInProgress ? (
-          <div className="quest-not-found-update">
-            <i className="fa fa-spin fa-circle-o-notch" /> {l.questNotFoundUpdate}
-          </div>
-        ) : null}
-        <div className="row justify-content-center quest-not-found-actions">
-          <div className="col-md-4">
-            <button
-              className={classnames("btn btn-block btn-ligth mb-2")}
-              onClick={() => {
-                location.hash = `/quests`;
-              }}
-            >
-              <i className="fa fa-reply" /> {l.backToList}
-            </button>
-          </div>
+      </div>
+      <div className="mb-3 bootstrap-style">
+        <QuestReplaceTags str={l.questNotFound} />
+      </div>
+      {updateInProgress ? (
+        <div className="text-center quest-not-found-update">
+          <i className="fa fa-spin fa-circle-o-notch" /> {l.questNotFoundUpdate}
+        </div>
+      ) : null}
+      <div className="row justify-content-center quest-not-found-actions">
+        <div className="col-md-4">
+          <button
+            className={classnames("btn btn-block btn-ligth mb-2")}
+            onClick={() => {
+              location.hash = `/quests`;
+            }}
+          >
+            <i className="fa fa-reply" /> {l.backToList}
+          </button>
         </div>
       </div>
     </DivFadeinCss>
