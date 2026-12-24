@@ -45,17 +45,17 @@ export function isServiceWorkerUpdateInProgress(state: {
 
 export function QuestNotFoundView({
   l,
-  openedUrl,
+  questName,
   updateInProgress,
 }: {
   l: LangTexts;
-  openedUrl: string;
+  questName: string;
   updateInProgress: boolean;
 }) {
   return (
     <DivFadeinCss className="container">
       <div className="text-center">
-        <div className="quest-not-found-url text-muted mb-3">{openedUrl}</div>
+        <h4>{questName}</h4>
         <h4>{l.questNotFound}</h4>
         {updateInProgress ? (
           <div className="quest-not-found-update">
@@ -148,7 +148,7 @@ export class QuestInfo extends React.Component<
       return (
         <QuestNotFoundView
           l={l}
-          openedUrl={location.href}
+          questName={gameName}
           updateInProgress={this.props.store.appUpdateInProgress}
         />
       );
