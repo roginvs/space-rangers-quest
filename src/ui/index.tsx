@@ -175,9 +175,7 @@ class MainLoader extends React.Component<{}> {
                             triggered by sendMessage from the page, i.e. from user click
                         */
           if (store.serviceWorkerController && navigator.serviceWorker.controller) {
-            if (store.suppressControllerChangeReload) {
-              store.suppressControllerChangeReload = false;
-            } else if (!store.reloadingPage) {
+            if (!store.reloadingPage) {
               store.reloadingPage = true;
               window.location.reload(); // Call to "reload" does not stop the page!
             }

@@ -5,7 +5,6 @@ import { Progress } from "reactstrap";
 
 import { observer } from "mobx-react";
 import { Store } from "./store";
-import { SKIP_WAITING_MESSAGE_DATA } from "./consts";
 import { PwaInstallPrompt } from "./pwaInstallPrompt";
 
 interface StorageUsedInfoState {
@@ -98,9 +97,7 @@ export class OfflineModeTabContainer extends React.Component<
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
-                    if (store.waitingServiceWorker) {
-                      store.waitingServiceWorker.postMessage(SKIP_WAITING_MESSAGE_DATA);
-                    }
+                    store.applyWaitingServiceWorkerUpdate();
                   }}
                 >
                   <i className="fa fa-refresh" /> {l.engineUpdatedNeedReload}

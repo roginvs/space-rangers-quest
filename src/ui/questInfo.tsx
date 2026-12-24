@@ -79,6 +79,56 @@ export function QuestNotFoundView({
   );
 }
 
+@observer
+export class QuestNotFound extends React.Component<{
+  store: Store;
+  questName: string;
+}> {
+  private updateActivationRequested = false;
+
+  componentDidMount() {
+    this.activateWaitingUpdate();
+  }
+  componentDidUpdate() {
+    this.activateWaitingUpdate();
+  }
+  private activateWaitingUpdate() {
+    const store = this.props.store;
+    if (this.updateActivationRequested) {
+      return;
+    }
+    if (
+      store.serviceWorkerController &&
+      !store.installingServiceWorkerState &&
+      store.waitingServiceWorkerState &&
+      store.waitingServiceWorker
+    ) {
+      this.updateActivationRequested = true;
+      store.applyWaitingServiceWorkerUpdate();
+    }
+  }
+  render() {
+    const store = this.props.store;
+    // Read the worker itself. `||` would skip it once waitingServiceWorkerState is set,
+    // and then this observer would not update when the worker appears.
+    const waitingServiceWorker = store.waitingServiceWorker;
+    return (
+      <QuestNotFoundView
+        l={store.l}
+        questName={this.props.questName}
+        updateInProgress={
+          !!(
+            store.serviceWorkerController &&
+            (store.installingServiceWorkerState ||
+              store.waitingServiceWorkerState ||
+              waitingServiceWorker)
+          )
+        }
+      />
+    );
+  }
+}
+
 function QuestStartLineView({ parts }: { parts: QuestStartLineParts }) {
   const chunks: React.ReactNode[] = [];
   if (parts.from && parts.to) {
@@ -145,13 +195,7 @@ export class QuestInfo extends React.Component<
     const gameName = this.props.gameName;
     const game = index.quests.find((x) => x.gameName === gameName);
     if (!game) {
-      return (
-        <QuestNotFoundView
-          l={l}
-          questName={gameName}
-          updateInProgress={this.props.store.appUpdateInProgress}
-        />
-      );
+      return <QuestNotFound store={this.props.store} questName={gameName} />;
     }
     const passedQuest = this.props.store.wonProofs
       ? this.props.store.wonProofs.get(gameName)
