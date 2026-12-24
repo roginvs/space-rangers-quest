@@ -175,7 +175,9 @@ class MainLoader extends React.Component<{}> {
                             triggered by sendMessage from the page, i.e. from user click
                         */
           if (store.serviceWorkerController && navigator.serviceWorker.controller) {
-            if (!store.reloadingPage) {
+            if (store.suppressControllerChangeReload) {
+              store.suppressControllerChangeReload = false;
+            } else if (!store.reloadingPage) {
               store.reloadingPage = true;
               window.location.reload(); // Call to "reload" does not stop the page!
             }
@@ -298,8 +300,7 @@ class MainLoader extends React.Component<{}> {
       if (!tab1) {
         return <QuestList store={store} />;
       } else {
-        const questExists = store.index.quests.some((x) => x.gameName === tab1);
-        if (!tab2 || !questExists) {
+        if (!tab2) {
           return (
             <AppNavbar store={store}>
               <GameStyleFrame key={tab1}>

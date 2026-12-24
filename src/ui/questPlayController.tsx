@@ -54,6 +54,7 @@ export class QuestPlayController extends React.Component<
   async loadData() {
     const game = this.props.store.index.quests.find((x) => x.gameName === this.props.gameName);
     if (!game) {
+      location.hash = "#";
       return;
     }
     this.setState({

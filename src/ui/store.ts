@@ -1,10 +1,15 @@
-import { observable, computed, action } from "mobx";
+import { observable, computed, action, reaction } from "mobx";
 import { Index } from "../packGameData/defs";
 import { DB } from "./db/db";
 import { GameWonProofs } from "./db/defs";
 import { Player } from "../lib/qmplayer/player";
 import { getLang } from "./lang";
-import { CACHE_MUSIC_NAME_MP3, DATA_DIR, CACHE_IMAGES_NAME } from "./consts";
+import {
+  CACHE_MUSIC_NAME_MP3,
+  DATA_DIR,
+  CACHE_IMAGES_NAME,
+  SKIP_WAITING_MESSAGE_DATA,
+} from "./consts";
 import firebase from "firebase";
 
 type CacheInfo = "no" | "yes" | undefined;
@@ -90,6 +95,30 @@ export class Store {
         }
       })
       .catch((e) => console.warn(e));
+
+    reaction(
+      () => this.missingQuestDescriptionOpen,
+      (open) => {
+        if (open) {
+          this.checkForServiceWorkerUpdate();
+          this.reloadIfQuestNotFoundUpdateReady();
+        } else {
+          if (this.questNotFoundReloadTimer !== undefined) {
+            window.clearTimeout(this.questNotFoundReloadTimer);
+            this.questNotFoundReloadTimer = undefined;
+          }
+          if (this.questNotFoundActivationStarted && !this.reloadingPage) {
+            this.suppressControllerChangeReload = true;
+            this.questNotFoundActivationStarted = false;
+          }
+        }
+      },
+      { fireImmediately: true },
+    );
+    reaction(
+      () => this.waitingServiceWorker,
+      () => this.reloadIfQuestNotFoundUpdateReady(),
+    );
   }
 
   @observable player: Player;
@@ -171,6 +200,67 @@ export class Store {
   @observable serviceWorkerController: ServiceWorkerState | null = null;
 
   @observable reloadingPage: boolean = false;
+
+  // Set when the not-found screen started skipWaiting, then the player left
+  // before activation. The next controllerchange must not reload that new screen.
+  suppressControllerChangeReload: boolean = false;
+
+  private questNotFoundActivationStarted = false;
+  private questNotFoundReloadTimer: number | undefined;
+
+  @computed
+  get missingQuestDescriptionOpen() {
+    const { tab0, tab1, tab2 } = this.path;
+    if (tab0 !== "quests" || !tab1 || tab2) {
+      return false;
+    }
+    return !this.index.quests.some((quest) => quest.gameName === tab1);
+  }
+
+  @computed
+  get appUpdateInProgress() {
+    return !!(
+      this.serviceWorkerController &&
+      (this.installingServiceWorkerState || this.waitingServiceWorkerState)
+    );
+  }
+
+  checkForServiceWorkerUpdate() {
+    if (!("serviceWorker" in navigator)) {
+      return;
+    }
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => {
+        if (reg) {
+          return reg.update();
+        }
+        return undefined;
+      })
+      .catch((e) => console.warn(e));
+  }
+
+  private reloadIfQuestNotFoundUpdateReady() {
+    if (
+      !this.missingQuestDescriptionOpen ||
+      this.questNotFoundActivationStarted ||
+      this.reloadingPage
+    ) {
+      return;
+    }
+    if (!this.serviceWorkerController || !this.waitingServiceWorker) {
+      return;
+    }
+    this.questNotFoundActivationStarted = true;
+    this.waitingServiceWorker.postMessage(SKIP_WAITING_MESSAGE_DATA);
+    this.questNotFoundReloadTimer = window.setTimeout(() => {
+      if (!this.missingQuestDescriptionOpen || this.reloadingPage) {
+        return;
+      }
+      this.reloadingPage = true;
+      window.location.reload();
+    }, 1000);
+  }
 
   @observable storageIsPersisted: boolean | undefined = undefined;
 
