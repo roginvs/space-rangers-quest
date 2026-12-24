@@ -298,7 +298,8 @@ class MainLoader extends React.Component<{}> {
       if (!tab1) {
         return <QuestList store={store} />;
       } else {
-        if (!tab2) {
+        const questExists = store.index.quests.some((x) => x.gameName === tab1);
+        if (!tab2 || !questExists) {
           return (
             <AppNavbar store={store}>
               <GameStyleFrame key={tab1}>

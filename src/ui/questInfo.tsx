@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Loader, DivFadeinCss, Redirect } from "./common";
+import { DivFadeinCss } from "./common";
 import { LangTexts } from "./lang";
 import { WonProofs, GameWonProofs } from "./db/defs";
 import { Player, Lang } from "../lib/qmplayer/player";
@@ -23,6 +23,7 @@ import { SRDateToString } from "../lib/qmplayer/funcs";
 import classnames from "classnames";
 
 import { observer } from "mobx-react";
+import { IReactionDisposer, reaction } from "mobx";
 import { Store } from "./store";
 import { getGameTaskText } from "../lib/getGameTaskText";
 import {
@@ -31,6 +32,130 @@ import {
   QuestStartLineParts,
 } from "../lib/questStartLine";
 import { toggleFullscreen } from "./questPlay/fullscreen";
+import { SKIP_WAITING_MESSAGE_DATA } from "./consts";
+
+export function isServiceWorkerUpdateInProgress(state: {
+  serviceWorkerController: ServiceWorkerState | null;
+  installingServiceWorkerState: ServiceWorkerState | null;
+  waitingServiceWorkerState: ServiceWorkerState | null;
+}): boolean {
+  return !!(
+    state.serviceWorkerController &&
+    (state.installingServiceWorkerState || state.waitingServiceWorkerState)
+  );
+}
+
+export function QuestNotFoundView({
+  l,
+  openedUrl,
+  updateInProgress,
+}: {
+  l: LangTexts;
+  openedUrl: string;
+  updateInProgress: boolean;
+}) {
+  return (
+    <DivFadeinCss className="container">
+      <div className="text-center">
+        <div className="quest-not-found-url text-muted mb-3">{openedUrl}</div>
+        <h4>{l.questNotFound}</h4>
+        {updateInProgress ? (
+          <div className="quest-not-found-update">
+            <i className="fa fa-spin fa-circle-o-notch" /> {l.questNotFoundUpdate}
+          </div>
+        ) : null}
+        <div className="row justify-content-center quest-not-found-actions">
+          <div className="col-md-4">
+            <button
+              className={classnames("btn btn-block btn-ligth mb-2")}
+              onClick={() => {
+                location.hash = `/quests`;
+              }}
+            >
+              <i className="fa fa-reply" /> {l.backToList}
+            </button>
+          </div>
+        </div>
+      </div>
+    </DivFadeinCss>
+  );
+}
+
+@observer
+export class QuestNotFound extends React.Component<{
+  store: Store;
+}> {
+  private mounted = false;
+  private reloadStarted = false;
+  private reloadTimer: number | undefined;
+  private disposeUpdateReaction: IReactionDisposer | undefined;
+
+  componentDidMount() {
+    this.mounted = true;
+    window.scrollTo(0, 0);
+    this.checkForAppUpdate();
+    this.disposeUpdateReaction = reaction(
+      () => ({
+        controller: this.props.store.serviceWorkerController,
+        waiting: this.props.store.waitingServiceWorker,
+        waitingState: this.props.store.waitingServiceWorkerState,
+      }),
+      () => this.reloadIfUpdateReady(),
+      { fireImmediately: true },
+    );
+  }
+  componentWillUnmount() {
+    this.mounted = false;
+    if (this.disposeUpdateReaction) {
+      this.disposeUpdateReaction();
+    }
+    if (this.reloadTimer !== undefined) {
+      window.clearTimeout(this.reloadTimer);
+    }
+  }
+  private checkForAppUpdate() {
+    if (!("serviceWorker" in navigator)) {
+      return;
+    }
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => {
+        if (reg) {
+          return reg.update();
+        }
+        return undefined;
+      })
+      .catch((e) => console.warn(e));
+  }
+  private reloadIfUpdateReady() {
+    const store = this.props.store;
+    if (!this.mounted || this.reloadStarted || store.reloadingPage) {
+      return;
+    }
+    if (!store.serviceWorkerController || !store.waitingServiceWorker) {
+      return;
+    }
+    this.reloadStarted = true;
+    store.waitingServiceWorker.postMessage(SKIP_WAITING_MESSAGE_DATA);
+    this.reloadTimer = window.setTimeout(() => {
+      if (!this.mounted || this.props.store.reloadingPage) {
+        return;
+      }
+      this.props.store.reloadingPage = true;
+      window.location.reload();
+    }, 1000);
+  }
+  render() {
+    const store = this.props.store;
+    return (
+      <QuestNotFoundView
+        l={store.l}
+        openedUrl={location.href}
+        updateInProgress={isServiceWorkerUpdateInProgress(store)}
+      />
+    );
+  }
+}
 
 function QuestStartLineView({ parts }: { parts: QuestStartLineParts }) {
   const chunks: React.ReactNode[] = [];
@@ -98,7 +223,7 @@ export class QuestInfo extends React.Component<
     const gameName = this.props.gameName;
     const game = index.quests.find((x) => x.gameName === gameName);
     if (!game) {
-      return <Redirect to="#/" />;
+      return <QuestNotFound store={this.props.store} />;
     }
     const passedQuest = this.props.store.wonProofs
       ? this.props.store.wonProofs.get(gameName)
