@@ -38,6 +38,12 @@
   width: 100%;
 }
 
+/* Icon-only verify control: same look as other .btn, less padding than the text label */
+.game-style-root .champions-table .champions-verify-btn {
+  padding: 0.25rem 0.5rem;
+  line-height: 1;
+}
+
 @media (max-width: 767px) {
   .champions-table thead {
     display: none;
