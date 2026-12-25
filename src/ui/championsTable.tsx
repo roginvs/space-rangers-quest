@@ -278,10 +278,12 @@ export class ChampionsTabContainer extends React.Component<
                     {verify ? null : (
                       <button
                         type="button"
-                        className="btn btn-sm"
+                        className="btn btn-sm champions-verify-btn"
                         onClick={() => this.verifyPlayer(champion)}
+                        title={l.championVerify}
+                        aria-label={l.championVerify}
                       >
-                        {l.championVerify}
+                        <i className="fa fa-check" aria-hidden="true" />
                       </button>
                     )}
                   </td>
