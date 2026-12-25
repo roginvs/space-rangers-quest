@@ -283,7 +283,7 @@ export class ChampionsTabContainer extends React.Component<
                         title={l.championVerify}
                         aria-label={l.championVerify}
                       >
-                        <i className="fa fa-check" aria-hidden="true" />
+                        <i className="fa fa-refresh" aria-hidden="true" />
                       </button>
                     )}
                   </td>
