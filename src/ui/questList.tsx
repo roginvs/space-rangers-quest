@@ -49,7 +49,8 @@ export class QuestList extends React.Component<
     return this.props.store.index.quests
       .filter((x) => x.lang === this.props.store.player.lang)
       .map((x) => x.questOrigin)
-      .reduce((acc, d) => (acc.indexOf(d) > -1 ? acc : acc.concat(d)), [] as string[]);
+      .reduce((acc, d) => (acc.indexOf(d) > -1 ? acc : acc.concat(d)), [] as string[])
+      .sort((a, b) => a.localeCompare(b, "ru"));
   }
 
   @computed
